@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { ScoreCard } from "@/components/ScoreCard";
 import { CommentThread } from "@/components/CommentThread";
 import { PlayWhenTakenLink } from "@/components/PlayWhenTakenLink";
+import { JulBanner } from "@/components/JulBanner";
 import type { CommentRow, ReactionRow, ScoreRow } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +23,7 @@ export default async function HomePage() {
         <p className="text-ink-light">
           Vær den første til å legge inn dagens WhenTaken-resultat.
         </p>
+        <JulBanner />
         <PlayWhenTakenLink />
         <Link
           href="/add"
@@ -71,6 +73,8 @@ export default async function HomePage() {
         </h1>
         <p className="text-sm text-ink-light">{latestRow.puzzle_date}</p>
       </div>
+
+      <JulBanner />
 
       <PlayWhenTakenLink />
 

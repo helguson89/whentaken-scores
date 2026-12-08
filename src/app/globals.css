@@ -33,3 +33,44 @@ body {
   border-radius: 1.5rem;
   box-shadow: 0 2px 10px rgba(74, 63, 53, 0.06);
 }
+
+.jul-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  color: #fff;
+  background: linear-gradient(135deg, #1f5a3d 0%, #2f7a52 55%, #b83a3a 140%);
+  box-shadow: 0 2px 10px rgba(31, 90, 61, 0.25);
+}
+
+.jul-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+    radial-gradient(2px 2px at 90px 80px, #fff, transparent),
+    radial-gradient(3px 3px at 150px 20px, #fff, transparent),
+    radial-gradient(2px 2px at 60px 140px, #fff, transparent),
+    radial-gradient(3px 3px at 190px 120px, #fff, transparent);
+  background-size: 200px 200px;
+  opacity: 0.85;
+  animation: snowfall 14s linear infinite;
+}
+
+.jul-hero > * {
+  position: relative;
+}
+
+@keyframes snowfall {
+  to {
+    background-position: 20px 200px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jul-hero::before {
+    animation: none;
+  }
+}
