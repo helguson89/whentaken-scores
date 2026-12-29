@@ -91,7 +91,9 @@ a{color:inherit}
 .p-letters{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(6px,.8vw,14px)}
 .p-letters{--n:8;flex-wrap:nowrap}
 .p-letters span{font-family:'Baloo 2';font-weight:800;background:var(--snow);color:var(--red);border-radius:.18em;width:1.3em;height:1.45em;display:grid;place-items:center;font-size:clamp(24px,min(calc(60vw / (var(--n) * 1.42)),18vh),130px);box-shadow:0 .08em 0 var(--gold2);flex:none}
+.p-letters i.gap{flex:none;width:calc(clamp(24px,min(calc(60vw / (var(--n) * 1.42)),18vh),130px) * .5)}
 .p-letters.s{gap:4px}
+.p-letters.s i.gap{width:calc(clamp(16px,calc(78vw / (var(--n) * 1.5)),40px) * .5)}
 .p-letters.s span{font-size:clamp(16px,calc(78vw / (var(--n) * 1.5)),40px)}
 .p-img{max-width:100%;max-height:62vh;border-radius:24px;border:6px solid var(--snow);box-shadow:0 20px 60px #0008;object-fit:contain;background:#000}
 .p-img.s{max-height:42vh;border-width:3px;border-radius:14px}
@@ -263,13 +265,14 @@ const DEFAULT_CONTENT = {tasks: [
      {text: '😴💭⬜🎄', accept: ['Jeg drømmer om en hvit jul', 'Drømmer om en hvit jul', 'Hvit jul', 'White Christmas', "I'm dreaming of a white Christmas"], reveal: 'Jeg drømmer om en hvit jul'},
      {text: '❤️🚶‍♂️🔁', accept: ['Mitt hjerte alltid vanker', 'Mitt hjerte alltid vandrer'], reveal: 'Mitt hjerte alltid vanker'}
    ]},
-  {title: 'Anagrammer', style: 'letters', intro: 'Stokk om bokstavene til et juleord. Laget som skriver riktig ord først får flest julekuler.',
+  {title: 'Anagrammer', style: 'letters', intro: 'Det som står på skjermen er et anagram. Stokk om bokstavene til et juleord. Laget som skriver riktig ord først får flest julekuler.',
    scoring: 'speed', points: 3, speedPoints: [5, 4, 3, 2, 1], time: 90, maxAttempts: 0, feedback: 'instant', fuzzy: false,
    questions: [
-     {text: 'LENSUSJINE', accept: ['Julenissen'], reveal: 'JULENISSEN'},
-     {text: 'FOLDUR', accept: ['Rudolf'], reveal: 'RUDOLF'},
-     {text: 'PIPRAVEGA', accept: ['Gavepapir'], reveal: 'GAVEPAPIR'},
-     {text: 'PLENDORON', accept: ['Nordpolen'], reveal: 'NORDPOLEN'}
+     {text: 'ULF DRO', accept: ['Rudolf', 'Rudolph'], reveal: 'RUDOLF'},
+     {text: 'PER LONDON', accept: ['Nordpolen'], reveal: 'NORDPOLEN'},
+     {text: 'LINE JUSSEN', accept: ['Julenissen'], reveal: 'JULENISSEN'},
+     {text: 'MR SPANIA', accept: ['Marsipan'], reveal: 'MARSIPAN'},
+     {text: 'GUL JEANS', accept: ['Julesang'], reveal: 'JULESANG'}
    ]},
   {title: 'Hvem er bak nissemasken?', style: 'image', intro: 'Hvem i familien skjuler seg bak masken? Raskeste lag med riktig navn får flest julekuler.',
    scoring: 'speed', points: 3, speedPoints: [5, 4, 3, 2, 1], time: 60, maxAttempts: 3, feedback: 'instant', fuzzy: true,
@@ -412,7 +415,11 @@ function promptHTML(t, q, s) {
   if (!t || !q) return '';
   switch (t.style) {
     case 'emoji': return `<div class="p-emoji${c}">${esc(q.text)}</div>`;
-    case 'letters': { const L = [...String(q.text || '').replace(/\s+/g, '')]; return `<div class="p-letters${c}" style="--n:${Math.max(4, L.length)}" aria-label="${esc(q.text)}">${L.map(ch => `<span>${esc(ch)}</span>`).join('')}</div>`; }
+    case 'letters': {
+      const W = String(q.text || '').trim().split(/\s+/).filter(Boolean);
+      const n = W.reduce((a, w) => a + [...w].length, 0) + (W.length - 1) * 0.5;
+      return `<div class="p-letters${c}" style="--n:${Math.max(4, n)}" aria-label="${esc(q.text)}">${W.map(w => [...w].map(ch => `<span>${esc(ch)}</span>`).join('')).join('<i class="gap"></i>')}</div>`;
+    }
     case 'image': return safeUrl(q.image) ? `<img class="p-img${c}" src="${esc(safeUrl(q.image))}" alt="Hvem er bak nissemasken?">${q.text ? `<div class="p-text${c}">${esc(q.text)}</div>` : ''}` : `<div class="p-missing">Bildet er ikke lastet opp ennå</div>`;
     case 'quote': return `<blockquote class="p-quote${c}">«${esc(q.text)}»</blockquote>`;
     default: return `<div class="p-text${c}">${esc(q.text)}</div>`;
