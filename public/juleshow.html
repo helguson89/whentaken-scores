@@ -101,6 +101,13 @@ a{color:inherit}
 .p-quote.s{font-size:clamp(22px,6.4vw,32px)}
 .p-text{font-size:clamp(30px,4vw,72px);font-weight:800}
 .p-text.s{font-size:24px}
+.nisse{--ar:1;position:relative;width:min(100%,calc(68vh / var(--ar)));aspect-ratio:1/var(--ar);border-radius:24px;overflow:hidden;border:6px solid var(--snow);box-shadow:0 20px 60px #0008;background:#000;flex:none}
+.nisse img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.nisse svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.nisse circle.h{transition:r .35s linear}
+.nisse.s{width:min(100%,calc(42vh / var(--ar)));border-width:3px;border-radius:14px}
+.nisse.e{width:min(100%,calc(340px / var(--ar)));border-width:3px;border-radius:12px;box-shadow:none}
+.qprev.pick .nisse{cursor:crosshair;outline:4px solid var(--red);outline-offset:2px}
 .p-missing{border:3px dashed #ffffff55;border-radius:20px;padding:2em 3em;font-size:clamp(20px,2vw,32px);color:#cfe1d6}
 .side{display:flex;flex-direction:column;align-items:stretch;gap:clamp(14px,2.4vh,30px)}
 .timer{--p:1;align-self:center;flex:none;position:relative;width:clamp(140px,17vw,300px);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*360deg),#ffffff22 0);display:grid;place-items:center}
@@ -228,6 +235,7 @@ label.f.cb{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--in
 .qed{background:#f6f1e6;border-radius:12px;padding:12px;display:grid;gap:10px}
 .qed .qh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .qed img{max-height:120px;border-radius:10px;display:block}
+.qed .nisse img{max-height:none;border-radius:0}
 .file{position:relative;overflow:hidden;display:inline-flex}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 @media (max-width:980px){.agrid{grid-template-columns:minmax(0,1fr)}}
@@ -274,9 +282,9 @@ const DEFAULT_CONTENT = {tasks: [
      {text: 'MR SPANIA', accept: ['Marsipan'], reveal: 'MARSIPAN'},
      {text: 'GUL JEANS', accept: ['Julesang'], reveal: 'JULESANG'}
    ]},
-  {title: 'Hvem er bak nissemasken?', style: 'image', intro: 'Hvem i familien skjuler seg bak masken? Raskeste lag med riktig navn får flest julekuler.',
+  {title: 'Hvem er bak nissemasken?', style: 'image', intro: 'Hvem i familien skjuler seg bak masken? Masken forsvinner litt etter litt. Raskeste lag med riktig navn får flest julekuler.',
    scoring: 'speed', points: 3, speedPoints: [5, 4, 3, 2, 1], time: 60, maxAttempts: 3, feedback: 'instant', fuzzy: true,
-   questions: [{text: '', image: '', accept: [], reveal: ''}, {text: '', image: '', accept: [], reveal: ''}, {text: '', image: '', accept: [], reveal: ''}, {text: '', image: '', accept: [], reveal: ''}]},
+   questions: [{text: '', image: '', accept: [], reveal: ''}, {text: '', image: '', accept: [], reveal: ''}, {text: '', image: '', accept: [], reveal: ''}]},
   {title: 'Hvilken julefilm?', style: 'quote', intro: 'Sitatet er oversatt til norsk. Hvilken julefilm er det fra? Ett forsøk per sitat, og alle med riktig svar får julekuler.',
    scoring: 'fixed', points: 2, speedPoints: [5, 4, 3, 2, 1], time: 60, maxAttempts: 1, feedback: 'reveal', fuzzy: true,
    questions: [
@@ -420,10 +428,69 @@ function promptHTML(t, q, s) {
       const n = W.reduce((a, w) => a + [...w].length, 0) + (W.length - 1) * 0.5;
       return `<div class="p-letters${c}" style="--n:${Math.max(4, n)}" aria-label="${esc(q.text)}">${W.map(w => [...w].map(ch => `<span>${esc(ch)}</span>`).join('')).join('<i class="gap"></i>')}</div>`;
     }
-    case 'image': return safeUrl(q.image) ? `<img class="p-img${c}" src="${esc(safeUrl(q.image))}" alt="Hvem er bak nissemasken?">${q.text ? `<div class="p-text${c}">${esc(q.text)}</div>` : ''}` : `<div class="p-missing">Bildet er ikke lastet opp ennå</div>`;
+    case 'image': {
+      if (!safeUrl(q.image)) return `<div class="p-missing">Bildet er ikke lastet opp ennå</div>`;
+      const live = S.game && S.game.phase === 'question';
+      return nisseHTML(q, c, live ? 'live' : 'none', 'q' + S.game.task_index + '-' + S.game.q_index + (s ? 's' : '')) + (q.text ? `<div class="p-text${c}">${esc(q.text)}</div>` : '');
+    }
     case 'quote': return `<blockquote class="p-quote${c}">«${esc(q.text)}»</blockquote>`;
     default: return `<div class="p-text${c}">${esc(q.text)}</div>`;
   }
+}
+/* ---------- nissemaske ---------- */
+function fluffSVG(pts, r) {
+  const edge = [], n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % n];
+    const k = Math.max(1, Math.floor(Math.hypot(x2 - x1, y2 - y1) / (r * .95)));
+    for (let j = 0; j < k; j++) edge.push([x1 + (x2 - x1) * j / k, y1 + (y2 - y1) * j / k]);
+  }
+  const f = v => v.toFixed(3);
+  const layer = (dx, dy, col) => `<g fill="${col}"><polygon points="${pts.map(p => f(p[0] + dx) + ',' + f(p[1] + dy)).join(' ')}"/>${edge.map(([x, y], i) => `<circle cx="${f(x + dx)}" cy="${f(y + dy)}" r="${f(r * (.85 + .3 * ((i * 7919) % 13) / 13))}"/>`).join('')}</g>`;
+  return layer(.025, .04, '#d3dae2') + layer(0, 0, '#fff');
+}
+const SANTA = (() => {
+  const ring = (cx, cy, r, n) => Array.from({length: n}, (_, i) => [cx + r * Math.cos(i / n * 2 * Math.PI), cy + r * Math.sin(i / n * 2 * Math.PI)]);
+  return '<path fill="#c8102e" d="M-1.18 -.78C-1 -1.9 .2 -2.55 1.05 -2.35C1.55 -2.2 1.75 -1.75 1.7 -1.35C1.45 -1.75 1.15 -1.75 1 -1.6L1.18 -.78Z"/>'
+    + '<path fill="#94091a" d="M.35 -1C.6 -1.6 .95 -1.9 1 -1.6L1.18 -.78Z"/>'
+    + '<ellipse cx="0" cy=".15" rx="1.16" ry="1.02" fill="#f5ccad"/>'
+    + '<circle cx="-.68" cy=".48" r=".3" fill="#ee6b73" opacity=".45"/><circle cx=".68" cy=".48" r=".3" fill="#ee6b73" opacity=".45"/>'
+    + '<path d="M-.7 .05Q-.5 -.16 -.3 .05M.3 .05Q.5 -.16 .7 .05" fill="none" stroke="#4a2418" stroke-width=".08" stroke-linecap="round"/>'
+    + fluffSVG([[-1.22, .55], [-1.05, 1.25], [-.75, 1.8], [-.35, 2.15], [0, 2.28], [.35, 2.15], [.75, 1.8], [1.05, 1.25], [1.22, .55], [.9, .95], [.4, 1.12], [0, 1.15], [-.4, 1.12], [-.9, .95]], .16)
+    + '<path d="M-.22 1.05A.22 .09 0 0 0 .22 1.05Z" fill="#8c2630"/>'
+    + [-1, 1].map(s => fluffSVG([[0, .72], [s * .35, .64], [s * .7, .72], [s * .82, .9], [s * .55, .95], [s * .25, .88], [0, .84]], .11)).join('')
+    + '<circle cx="0" cy=".56" r=".18" fill="#d81f2e"/><circle cx="-.06" cy=".5" r=".05" fill="#fff" opacity=".7"/>'
+    + [-1, 1].map(s => fluffSVG([[s * .25, -.27], [s * .5, -.34], [s * .78, -.27], [s * .5, -.22]], .07)).join('')
+    + fluffSVG([[-1.25, -.98], [0, -1.05], [1.25, -.98], [1.25, -.62], [0, -.55], [-1.25, -.62]], .15)
+    + fluffSVG(ring(1.72, -1.3, .2, 10), .13);
+})();
+const MASK_DEF = {mx: .5, my: .4, md: .18, ma: 0, mk: 1.6};
+function maskOf(q) { const m = {}; for (const k in MASK_DEF) m[k] = (q[k] == null || q[k] === '' || isNaN(+q[k])) ? MASK_DEF[k] : +q[k]; return m; }
+function hashStr(str) { let h = 2166136261; for (const ch of String(str)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// mode: 'live' (forsvinner med klokka), 'static' (hel maske), 'none' (bare bildet)
+function nisseHTML(q, c, mode, key) {
+  const ar = Math.max(.2, Math.min(5, +q.ar || 1)), H = 1000 * ar;
+  const img = `<img src="${esc(safeUrl(q.image))}" alt="Hvem er bak nissemasken?">`;
+  if (mode === 'none') return `<div class="nisse${c}" style="--ar:${ar}">${img}</div>`;
+  const m = maskOf(q), cx = m.mx * 1000, cy = m.my * H, sc = m.md * 1000 * m.mk, a = m.ma * Math.PI / 180;
+  const T = (x, y) => [cx + sc * (x * Math.cos(a) - y * Math.sin(a)), cy + sc * (x * Math.sin(a) + y * Math.cos(a))];
+  const cs = [T(-1.35, -2.6), T(2, -2.6), T(2, 2.45), T(-1.35, 2.45)];
+  const x0 = Math.max(0, Math.min(...cs.map(p => p[0]))), x1 = Math.min(1000, Math.max(...cs.map(p => p[0])));
+  const y0 = Math.max(0, Math.min(...cs.map(p => p[1]))), y1 = Math.min(H, Math.max(...cs.map(p => p[1])));
+  const bw = Math.max(1, x1 - x0), bh = Math.max(1, y1 - y0), R = rng(hashStr(key + q.image));
+  const holes = Array.from({length: 170}, () => {
+    const x = x0 + R() * bw, y = y0 + R() * bh;
+    const dn = Math.min(1, 2 * Math.hypot((x - cx) / bw, (y - cy) / bh));
+    const st = .02 + .78 * Math.pow(1 - dn, 1.15) + .1 * R();
+    return `<circle class="h" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="0" data-s="${st.toFixed(3)}" data-r="${(Math.max(bw, bh) * (.055 + .03 * R())).toFixed(1)}"/>`;
+  }).join('');
+  const id = 'nm-' + String(key).replace(/[^a-z0-9-]/gi, '');
+  const timing = mode === 'live' && S.game && S.game.deadline ? ` data-deadline="${esc(S.game.deadline)}" data-total="${+(curTask() || {}).time || 1}"` : '';
+  return `<div class="nisse${c}" style="--ar:${ar}">${img}<svg viewBox="0 0 1000 ${H.toFixed(1)}" preserveAspectRatio="none" aria-hidden="true" class="${mode === 'live' ? 'nm-live' : ''}"${timing}>
+    <defs><filter id="${id}-b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${(sc * .035).toFixed(1)}"/></filter>
+    <mask id="${id}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="11000" height="11000"><rect x="-5000" y="-5000" width="11000" height="11000" fill="#fff"/><g fill="#000" filter="url(#${id}-b)">${mode === 'live' ? holes : ''}</g></mask></defs>
+    <g mask="url(#${id})" class="nm-g" style="filter:drop-shadow(0 ${(sc * .03).toFixed(1)}px ${(sc * .05).toFixed(1)}px rgba(0,0,0,.35))"><g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${m.ma.toFixed(2)}) scale(${sc.toFixed(2)})">${SANTA}</g></g></svg></div>`;
 }
 function timerHTML(s) {
   const g = S.game, t = curTask();
@@ -670,7 +737,7 @@ function viewAdmin() {
         const k = qkeyOf(i, j), n = ansFor(k).length, okN = ansFor(k).filter(a => a.correct).length;
         const isCur = i === g.task_index && j === g.q_index && ['question', 'reveal'].includes(g.phase);
         const label = tk.style === 'image' ? (safeUrl(qq.image) ? 'Bilde' : '') : (qq.text || '');
-        const warn = (tk.style === 'image' && !safeUrl(qq.image)) ? 'Mangler bilde' : !(qq.accept || []).length ? 'Mangler fasit' : '';
+        const warn = (tk.style === 'image' && !safeUrl(qq.image)) ? 'Mangler bilde' : !(qq.accept || []).length ? 'Mangler fasit' : (tk.style === 'image' && qq.mx == null) ? 'Masken er ikke plassert' : '';
         return `<div class="qrow${isCur ? ' cur' : ''}"><span class="muted">${j + 1}</span><div class="qt">${esc(label)} <small>→ ${esc(fasitOf(qq) || '?')}</small>${warn ? ` <span class="warn">${warn}</span>` : ''}${n ? ` <span class="done">${okN}/${n} riktig</span>` : ''}</div>
           <button class="btn ${isCur ? 'soft' : ''} sm" data-act="start" data-i="${i}" data-j="${j}">${n ? 'Kjør igjen' : 'Start'}</button></div>`;
       }).join('')}</div>`).join('')}
@@ -740,9 +807,12 @@ function editorHTML() {
           <button class="btn soft sm" data-act="ed-move" data-p="tasks.${i}.questions" data-i="${j}" data-d="1" ${j < t.questions.length - 1 ? '' : 'disabled'}>Ned</button>
           <button class="btn soft sm" data-act="ed-del" data-p="tasks.${i}.questions" data-i="${j}">Slett</button></div></div>
         <div class="fgrid">
-          ${t.style === 'image' ? `<div style="grid-column:1/-1" class="row">${safeUrl(q.image) ? `<img src="${esc(safeUrl(q.image))}" alt="">` : '<span class="warn">Ingen bilde ennå</span>'}
-              <span class="file btn soft sm">${q.image ? 'Bytt bilde' : 'Last opp bilde'}<input type="file" accept="image/*" data-img="${i}:${j}" aria-label="Last opp bilde"></span>
-              ${q.image ? `<button class="btn soft sm" data-act="ed-img-del" data-i="${i}" data-j="${j}">Fjern bilde</button>` : ''}</div>
+          ${t.style === 'image' ? `<div style="grid-column:1/-1;display:grid;gap:10px">
+              ${safeUrl(q.image) ? `<div class="qprev${PICK && PICK.key === i + ':' + j ? ' pick' : ''}" data-q="${i}:${j}">${nisseHTML(q, ' e', 'static', 'ed' + i + '-' + j)}</div>
+                <p class="hint">${PICK && PICK.key === i + ':' + j ? (PICK.first ? '<b>Klikk nå på høyre øye.</b>' : '<b>Klikk på venstre øye på bildet</b>, så på høyre øye.') : 'Masken plasseres over ansiktet og forsvinner litt etter litt mens tiden går.'}</p>
+                <label class="f" style="max-width:340px">Maskestørrelse<input type="range" min="0.6" max="3" step="0.05" data-k="tasks.${i}.questions.${j}.mk" data-t="float" value="${maskOf(q).mk}"></label>` : '<span class="warn">Ingen bilde ennå</span>'}
+              <div class="row"><span class="file btn soft sm">${q.image ? 'Bytt bilde' : 'Last opp bilde'}<input type="file" accept="image/*" data-img="${i}:${j}" aria-label="Last opp bilde"></span>
+              ${q.image ? `<button class="btn soft sm" data-act="ed-pick" data-i="${i}" data-j="${j}">Plasser masken</button><button class="btn soft sm" data-act="ed-img-del" data-i="${i}" data-j="${j}">Fjern bilde</button>` : ''}</div></div>
             <label class="f" style="grid-column:1/-1">Tekst under bildet (valgfritt)<input data-k="tasks.${i}.questions.${j}.text" value="${esc(q.text)}"></label>`
           : `<label class="f" style="grid-column:1/-1">${t.style === 'emoji' ? 'Ikoner' : t.style === 'letters' ? 'Bokstaver som vises' : t.style === 'quote' ? 'Sitat' : 'Tekst'}<input data-k="tasks.${i}.questions.${j}.text" value="${esc(q.text)}"></label>`}
           <label class="f" style="grid-column:span 2">Godkjente svar<input data-k="tasks.${i}.questions.${j}.accept" data-t="list" value="${esc((q.accept || []).join(', '))}" placeholder="${t.style === 'image' ? 'F.eks. Mormor, Bestemor, Kari' : ''}"></label>
@@ -763,17 +833,43 @@ function convert(el) {
   if (t === 'bool') return el.checked;
   if (t === 'num') return Math.max(0, parseInt(el.value, 10) || 0);
   if (t === 'nums') return el.value.split(/[,;\s]+/).map(x => parseInt(x, 10)).filter(x => !isNaN(x));
+  if (t === 'float') return parseFloat(el.value) || 1;
   if (t === 'list') return el.value.split(',').map(x => x.trim()).filter(Boolean);
   return el.value;
 }
-MODAL.addEventListener('input', e => { const el = e.target.closest('[data-k]'); if (el && EDIT && el.type !== 'checkbox' && el.tagName !== 'SELECT') setPath(EDIT, el.dataset.k, convert(el)); });
+MODAL.addEventListener('input', e => {
+  const el = e.target.closest('[data-k]');
+  if (!el || !EDIT || el.type === 'checkbox' || el.tagName === 'SELECT') return;
+  setPath(EDIT, el.dataset.k, convert(el));
+  const mm = el.dataset.k.match(/^tasks\.(\d+)\.questions\.(\d+)\.mk$/);
+  if (mm) { const box = MODAL.querySelector(`.qprev[data-q="${mm[1]}:${mm[2]}"]`); if (box) box.innerHTML = nisseHTML(EDIT.tasks[+mm[1]].questions[+mm[2]], ' e', 'static', 'ed' + mm[1] + '-' + mm[2]); }
+});
+let PICK = null;
+MODAL.addEventListener('click', e => {
+  if (!PICK || !EDIT) return;
+  const box = e.target.closest('.qprev'); if (!box || box.dataset.q !== PICK.key) return;
+  const r = box.querySelector('.nisse').getBoundingClientRect();
+  const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+  if (!PICK.first) { PICK.first = [fx, fy]; renderEditor(); return; }
+  const [i, j] = PICK.key.split(':').map(Number), q = EDIT.tasks[i].questions[j], ar = +q.ar || 1;
+  const [ax, ay] = PICK.first, dx = fx - ax, dy = (fy - ay) * ar;
+  Object.assign(q, {mx: +((ax + fx) / 2).toFixed(4), my: +((ay + fy) / 2).toFixed(4), md: +Math.max(.02, Math.hypot(dx, dy)).toFixed(4), ma: +(Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1)});
+  PICK = null; renderEditor(); toast('Masken er plassert. Husk å lagre.');
+});
 MODAL.addEventListener('change', async e => {
   const el = e.target;
   if (el.dataset.k && EDIT) { setPath(EDIT, el.dataset.k, convert(el)); if (el.dataset.re) renderEditor(); return; }
   if (el.dataset.img && EDIT && el.files && el.files[0]) {
     const [i, j] = el.dataset.img.split(':').map(Number);
     toast('Laster opp bildet …');
-    try { const url = await uploadImage(el.files[0]); EDIT.tasks[i].questions[j].image = url; renderEditor(); toast('Bildet er lastet opp. Husk å lagre.'); }
+    try {
+      const up = await uploadImage(el.files[0]), q = EDIT.tasks[i].questions[j];
+      const preset = !q.image && q.mx != null;
+      q.image = up.url; q.ar = up.ar;
+      if (preset) { toast('Bildet er lastet opp. Masken var plassert på forhånd. Sjekk at den sitter, og lagre.'); }
+      else { for (const k of ['mx', 'my', 'md', 'ma']) delete q[k]; PICK = {key: i + ':' + j, first: null}; toast('Bildet er lastet opp. Klikk på øynene for å plassere masken.'); }
+      renderEditor();
+    }
     catch (err) { console.error(err); toast('Klarte ikke å laste opp bildet: ' + (err.message || err)); }
   }
 });
@@ -788,7 +884,7 @@ async function uploadImage(file) {
   const path = GAME + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
   const {error} = await sb.storage.from('gameshow').upload(path, blob, {contentType: 'image/jpeg', upsert: false});
   if (error) throw error;
-  return sb.storage.from('gameshow').getPublicUrl(path).data.publicUrl;
+  return {url: sb.storage.from('gameshow').getPublicUrl(path).data.publicUrl, ar: +(c.height / c.width).toFixed(4)};
 }
 
 /* ---------- actions ---------- */
@@ -861,10 +957,10 @@ async function act(name, d, el) {
       break;
     /* editor */
     case 'edit-open': EDIT = JSON.parse(JSON.stringify(S.game.content && S.game.content.tasks ? S.game.content : DEFAULT_CONTENT)); renderEditor(); break;
-    case 'edit-cancel': EDIT = null; renderEditor(); break;
+    case 'edit-cancel': EDIT = null; PICK = null; renderEditor(); break;
     case 'edit-save': {
       EDIT.tasks.forEach(t => { (t.questions || []).forEach(q => { q.accept = (q.accept || []).filter(Boolean); }); if (!t.speedPoints || !t.speedPoints.length) t.speedPoints = [5, 4, 3, 2, 1]; });
-      if (await setGame({content: EDIT})) { EDIT = null; renderEditor(); toast('Oppgavene er lagret'); }
+      if (await setGame({content: EDIT})) { EDIT = null; PICK = null; renderEditor(); toast('Oppgavene er lagret'); }
       break;
     }
     case 'ed-addtask': EDIT.tasks.push({title: 'Ny oppgave', style: 'text', intro: '', scoring: 'fixed', points: 2, speedPoints: [5, 4, 3, 2, 1], time: 60, maxAttempts: 1, feedback: 'instant', fuzzy: true, questions: [newQuestion()]}); renderEditor(); break;
@@ -873,6 +969,7 @@ async function act(name, d, el) {
     case 'ed-move': { const arr = getPath(EDIT, d.p), i = +d.i, j = i + (+d.d); if (j < 0 || j >= arr.length) break; [arr[i], arr[j]] = [arr[j], arr[i]]; renderEditor(); break; }
     case 'ed-scramble': { const q = EDIT.tasks[+d.i].questions[+d.j]; const w = (q.accept || [])[0]; if (!w) { toast('Skriv inn et godkjent svar først'); break; } q.text = scramble(w); if (!q.reveal) q.reveal = w.toUpperCase(); renderEditor(); break; }
     case 'ed-img-del': EDIT.tasks[+d.i].questions[+d.j].image = ''; renderEditor(); break;
+    case 'ed-pick': PICK = {key: d.i + ':' + d.j, first: null}; renderEditor(); break;
   }
 }
 document.addEventListener('click', async e => {
@@ -950,6 +1047,12 @@ function tick() {
     el.style.setProperty('--p', Math.min(1, rem / ((+el.dataset.total || 1) * 1000)).toFixed(4));
     el.classList.toggle('low', s <= 10 && s > 0);
     el.classList.toggle('done', rem <= 0);
+  });
+  document.querySelectorAll('svg.nm-live').forEach(svg => {
+    let p = 0;
+    if (svg.dataset.deadline) p = Math.min(1, Math.max(0, 1 - (Date.parse(svg.dataset.deadline) - n) / ((+svg.dataset.total || 1) * 1000)));
+    svg.querySelectorAll('circle.h').forEach(c => c.setAttribute('r', (+c.dataset.r * Math.min(1, Math.max(0, (p - +c.dataset.s) / .2))).toFixed(1)));
+    const g = svg.querySelector('.nm-g'); if (g) g.style.opacity = p > .93 ? Math.max(0, (1 - p) / .07).toFixed(3) : '1';
   });
   const up = isTimeUp();
   if (up !== lastUp) { lastUp = up; if (S.loaded) render(); }
