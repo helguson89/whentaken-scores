@@ -105,9 +105,30 @@ a{color:inherit}
 .nisse img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .nisse svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .nisse circle.h{transition:r .35s linear}
+.nisse.cap{width:min(100%,calc(56vh / var(--ar)))}
+.p-cap{font-family:'Baloo 2';font-weight:800;font-size:clamp(22px,2.6vw,44px);line-height:1.1;max-width:24em;text-wrap:balance}
+.p-cap.s{font-size:20px}
 .nisse.s{width:min(100%,calc(42vh / var(--ar)));border-width:3px;border-radius:14px}
 .nisse.e{width:min(100%,calc(340px / var(--ar)));border-width:3px;border-radius:12px;box-shadow:none}
 .qprev.pick .nisse{cursor:crosshair;outline:4px solid var(--red);outline-offset:2px}
+.p-choice{width:100%;max-width:1200px;display:grid;gap:clamp(12px,2vh,22px)}
+.p-choice .ct{font-family:'Baloo 2';font-weight:800;font-size:clamp(30px,3.6vw,64px);line-height:1.1}
+.p-choice ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.4vw,22px)}
+.p-choice li{background:var(--snow);color:var(--ink);border-radius:20px;padding:.55em .8em;font-weight:800;font-size:clamp(20px,2.2vw,40px);display:flex;gap:.6em;align-items:center;text-align:start;line-height:1.15}
+.p-choice li b{flex:none;width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font-family:'Baloo 2'}
+.p-choice li.ok{background:var(--gold);box-shadow:0 0 0 6px #fff4}
+.p-choice li.dim{opacity:.35}
+.p-choice.s .ct{font-size:22px}
+.p-choice.s ol{display:none}
+.opts{display:grid;gap:10px}
+.opts button{background:#f2ecdf;color:var(--ink);text-align:start;display:flex;gap:12px;align-items:center;font-size:18px;min-height:58px;border-radius:14px}
+.opts button b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff}
+.opts button:hover:not(:disabled){background:#e8dfcc}
+.part{display:grid;gap:8px}
+.part>label{font-weight:800;font-size:15px;color:var(--muted)}
+.parted{display:grid;gap:8px;grid-column:1/-1;background:#efe7d8;border-radius:10px;padding:10px}
+.parted .prow2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:8px;align-items:end}
+@media (max-width:700px){.parted .prow2{grid-template-columns:minmax(0,1fr)}}
 .p-missing{border:3px dashed #ffffff55;border-radius:20px;padding:2em 3em;font-size:clamp(20px,2vw,32px);color:#cfe1d6}
 .side{display:flex;flex-direction:column;align-items:stretch;gap:clamp(14px,2.4vh,30px)}
 .timer{--p:1;align-self:center;flex:none;position:relative;width:clamp(140px,17vw,300px);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*360deg),#ffffff22 0);display:grid;place-items:center}
@@ -285,19 +306,24 @@ const DEFAULT_CONTENT = {tasks: [
   {title: 'Hvem er bak nissemasken?', style: 'image', intro: 'Hvem i familien skjuler seg bak masken? Masken forsvinner litt etter litt. Raskeste lag med riktig navn får flest julekuler.',
    scoring: 'speed', points: 3, speedPoints: [5, 4, 3, 2, 1], time: 60, maxAttempts: 3, feedback: 'instant', fuzzy: true,
    questions: [{text: '', image: '', accept: [], reveal: ''}, {text: '', image: '', accept: [], reveal: ''}, {text: '', image: '', accept: [], reveal: ''}]},
-  {title: 'Hvilken julefilm?', style: 'quote', intro: 'Sitatet er oversatt til norsk. Hvilken julefilm er det fra? Ett forsøk per sitat, og alle med riktig svar får julekuler.',
-   scoring: 'fixed', points: 2, speedPoints: [5, 4, 3, 2, 1], time: 60, maxAttempts: 1, feedback: 'reveal', fuzzy: true,
+  {title: 'Hvem er blandet sammen?', style: 'photo', intro: 'Bildet er en blanding av en i familien og en julekjendis. Hvem er det? Dere får julekuler for hvert riktige navn, og det gir ikke ekstra poeng å svare fort.',
+   scoring: 'fixed', points: 2, speedPoints: [5, 4, 3, 2, 1], time: 120, maxAttempts: 2, feedback: 'instant', fuzzy: true,
    questions: [
-     {text: 'Behold vekslepengene, ditt skitne dyr.', accept: ['Alene hjemme', 'Home Alone', 'Hjemme alene', 'Alene hjemme 2', 'Home Alone 2'], reveal: 'Alene hjemme'},
-     {text: 'Jeg liker å smile. Å smile er favoritten min!', accept: ['Elf', 'Alven'], reveal: 'Elf'},
-     {text: 'Hver gang en bjelle ringer, får en engel vingene sine.', accept: ['Livet er vidunderlig', "It's a wonderful life", 'Det er et vidunderlig liv'], reveal: 'Livet er vidunderlig'},
-     {text: 'Kanskje julen ikke kommer fra en butikk.', accept: ['Grinchen', 'The Grinch', 'Grinch', 'How the Grinch stole Christmas', 'Grinchen stjal julen'], reveal: 'Grinchen'},
-     {text: 'For meg er du perfekt.', accept: ['Love Actually'], reveal: 'Love Actually'},
-     {text: 'Nå har jeg et maskingevær. Ho-ho-ho.', accept: ['Die Hard', 'Dø hardt'], reveal: 'Die Hard'}
+     {text: 'Hvilken musiker har blandet seg med en i familien her?', image: '', parts: [{label: 'Hvem i familien?', accept: ['Helga']}, {label: 'Hvilken musiker?', accept: ['Kurt Nilsen', 'Kurt']}], accept: [], reveal: 'Helga og Kurt Nilsen'},
+     {text: 'Hvilken blånisse har blandet seg med en i familien her?', image: '', parts: [{label: 'Hvem i familien?', accept: ['Hedvig']}, {label: 'Hvilken blånisse?', accept: ['Turte']}], accept: [], reveal: 'Hedvig og Turte'},
+     {text: 'Hvilken karakter har blandet seg med en i familien her?', image: '', parts: [{label: 'Hvem i familien?', accept: ['Eline']}, {label: 'Hvilken karakter?', accept: ['Hovmesteren', 'Hovmester', 'James']}], accept: [], reveal: 'Eline og hovmesteren'}
+   ]},
+  {title: 'Nynneoppgaven', style: 'choice', intro: 'En deltaker hører en julesang på hodetelefoner og nynner med. Hvilken sang er det? Velg blant fire alternativer. Jo raskere riktig svar, jo flere julekuler.',
+   scoring: 'speed', points: 3, speedPoints: [5, 4, 3, 2, 1], time: 60, maxAttempts: 1, feedback: 'reveal', fuzzy: false,
+   questions: [
+     {text: 'Hvilken julesang nynnes?', options: ['Det lyser i stille grender', 'Nå tennes tusen julelys', 'Jeg er så glad hver julekveld', 'Deilig er jorden'], accept: ['Nå tennes tusen julelys'], reveal: 'Nå tennes tusen julelys'},
+     {text: 'Hvilken julesang nynnes?', options: ['All I Want for Christmas Is You', 'Driving Home for Christmas', "Do They Know It's Christmas?", 'Last Christmas'], accept: ['Last Christmas'], reveal: 'Last Christmas'},
+     {text: 'Hvilken julesang nynnes?', options: ['Musevisa', 'På låven sitter nissen', 'Snømannen Kalle', 'Rudolf er rød på nesen'], accept: ['Musevisa'], reveal: 'Musevisa'},
+     {text: 'Hvilken julesang nynnes?', options: ['Jingle Bell Rock', 'Let It Snow', "Rockin' Around the Christmas Tree", 'Santa Claus Is Coming to Town'], accept: ["Rockin' Around the Christmas Tree"], reveal: "Rockin' Around the Christmas Tree"}
    ]}
 ]};
 
-const STYLE_NAMES = {emoji: 'Ikoner', letters: 'Bokstaver', image: 'Bilde', quote: 'Sitat', text: 'Tekst'};
+const STYLE_NAMES = {emoji: 'Ikoner', letters: 'Bokstaver', image: 'Bilde med nissemaske', photo: 'Bilde uten maske', choice: 'Flervalg', quote: 'Sitat', text: 'Tekst'};
 const PHASE_NAMES = {lobby: 'Påmelding', board: 'Poengtavle', intro: 'Oppgaveintro', question: 'Spørsmål pågår', reveal: 'Fasit', final: 'Finale'};
 
 if (!window.supabase || !window.qrcode) {
@@ -323,7 +349,11 @@ const named = () => S.teams.filter(t => t.name);
 const teamById = id => S.teams.find(t => t.id === id);
 const ansSum = t => S.answers.reduce((s, a) => s + (a.team_id === t.id ? a.points : 0), 0);
 const score = t => (t.adjust || 0) + ansSum(t);
-const fasitOf = q => q ? (q.reveal || (q.accept && q.accept[0]) || '') : '';
+const partsOf = q => (q && Array.isArray(q.parts) && q.parts.length) ? q.parts : [{label: '', accept: (q && q.accept) || []}];
+const multi = q => !!(q && Array.isArray(q.parts) && q.parts.length > 1);
+const fasitOf = q => q ? (q.reveal || partsOf(q).map(pt => (pt.accept || [])[0] || '').filter(Boolean).join(' + ')) : '';
+const hasFasit = q => partsOf(q).every(pt => (pt.accept || []).length);
+const teamQPoints = (k, tid) => S.answers.reduce((s2, a) => s2 + (a.qkey === k && a.team_id === tid ? a.points : 0), 0);
 const isTimeUp = () => !!(S.game && S.game.phase === 'question' && S.game.deadline && now() > Date.parse(S.game.deadline));
 function ranked() {
   const r = named().map(t => ({t, score: score(t)})).sort((a, b) => b.score - a.score || a.t.slot - b.t.slot);
@@ -434,6 +464,11 @@ function promptHTML(t, q, s) {
       return nisseHTML(q, c, live ? 'live' : 'none', 'q' + S.game.task_index + '-' + S.game.q_index + (s ? 's' : '')) + (q.text ? `<div class="p-text${c}">${esc(q.text)}</div>` : '');
     }
     case 'quote': return `<blockquote class="p-quote${c}">«${esc(q.text)}»</blockquote>`;
+    case 'photo': return (safeUrl(q.image) ? nisseHTML(q, c + (q.text ? ' cap' : ''), 'none', '') : `<div class="p-missing">Bildet er ikke lastet opp ennå</div>`) + (q.text ? `<div class="p-cap${c}">${esc(q.text)}</div>` : '');
+    case 'choice': {
+      const rev = S.game && S.game.phase === 'reveal', acc = q.accept || [];
+      return `<div class="p-choice${c}"><div class="ct">${esc(q.text || 'Hvilken sang er det?')}</div><ol>${(q.options || []).map((o, i) => `<li class="${rev ? (acc.includes(o) ? 'ok' : 'dim') : ''}"><b>${'ABCDEFGH'[i] || i + 1}</b><span>${esc(o)}</span></li>`).join('')}</ol></div>`;
+    }
     default: return `<div class="p-text${c}">${esc(q.text)}</div>`;
   }
 }
@@ -555,10 +590,14 @@ function viewScreen() {
         live = `<p class="livet">Riktig svar</p><ol class="live">${ok.map(a => `<li><span>${a.rank}. ${esc(teamById(a.team_id)?.name || '?')}</span><em>+${a.points}</em></li>`).join('') || ''}</ol>${ok.length ? '' : '<ol class="live muted"><li>Ingen ennå …</li></ol>'}`;
       } else {
         const instant = t.feedback !== 'reveal';
+        const np = partsOf(q).length;
         live = `<p class="livet">${instant ? 'Løst' : 'Har svart'}</p><ol class="live muted">${named().map(tm => {
           const mine = answers.filter(a => a.team_id === tm.id);
-          const done = instant ? mine.some(a => a.correct) : mine.length > 0;
-          return `<li class="${done ? 'done' : ''}"><span>${esc(tm.name)}</span><em>${done ? (instant ? 'Løst' : 'Svart') : ''}</em></li>`;
+          const solved = new Set(mine.filter(a => a.correct).map(a => a.part || 0)).size;
+          const sent = new Set(mine.map(a => a.part || 0)).size;
+          const done = instant ? solved >= np : sent >= np;
+          const lbl = instant ? (np > 1 ? (solved ? `${solved} av ${np}` : '') : (done ? 'Løst' : '')) : (np > 1 ? (sent ? `${sent} av ${np}` : '') : (done ? 'Svart' : ''));
+          return `<li class="${done ? 'done' : ''}"><span>${esc(tm.name)}</span><em>${lbl}</em></li>`;
         }).join('')}</ol>`;
       }
       body = `<div class="qwrap"><div class="qmain"><div class="qlabel">${esc(t.title)} · ${g.q_index + 1} av ${t.questions.length}</div>${promptHTML(t, q)}</div>
@@ -568,11 +607,12 @@ function viewScreen() {
     }
     case 'reveal': {
       if (!t || !q) { body = ''; break; }
-      const ok = ansFor(curKey()).filter(a => a.correct).sort((a, b) => (a.rank || 99) - (b.rank || 99));
-      const showPrompt = t.style === 'image' ? promptHTML(t, q, true) : t.style === 'emoji' ? `<div class="p-emoji s" style="font-size:clamp(40px,6vw,110px)">${esc(q.text)}</div>` : '';
+      const k = curKey(), okA = ansFor(k).filter(a => a.correct).sort((a, b) => (a.rank || 99) - (b.rank || 99));
+      const tids = [...new Set(okA.map(a => a.team_id))];
+      const showPrompt = (t.style === 'image' || t.style === 'photo') ? promptHTML(t, q, true) : t.style === 'emoji' ? `<div class="p-emoji s" style="font-size:clamp(40px,6vw,110px)">${esc(q.text)}</div>` : t.style === 'choice' ? promptHTML(t, q) : '';
       body = `<div class="qwrap"><div class="qmain"><div class="qlabel">${esc(t.title)} · ${g.q_index + 1} av ${t.questions.length}</div>${showPrompt}
-        <div class="fasit"><small>Riktig svar</small>${esc(fasitOf(q)) || '–'}</div></div>
-        <div class="side"><p class="livet">Julekuler denne runden</p><ol class="live">${ok.map(a => `<li><span>${esc(teamById(a.team_id)?.name || '?')}</span><em>+${a.points}</em></li>`).join('')}</ol>${ok.length ? '' : '<ol class="live muted"><li>Ingen fikk den!</li></ol>'}</div></div>`;
+        ${t.style === 'choice' ? '' : `<div class="fasit"><small>Riktig svar</small>${esc(fasitOf(q)) || '–'}</div>`}</div>
+        <div class="side"><p class="livet">Julekuler denne runden</p><ol class="live">${tids.map(id => `<li><span>${esc(teamById(id)?.name || '?')}</span><em>+${teamQPoints(k, id)}</em></li>`).join('')}</ol>${tids.length ? '' : '<ol class="live muted"><li>Ingen fikk den!</li></ol>'}</div></div>`;
       where = 'Fasit';
       break;
     }
@@ -631,29 +671,44 @@ function viewPlayer() {
     case 'question': {
       if (!t || !q) break;
       const k = curKey();
-      const myA = ansFor(k).filter(a => a.team_id === me.id);
-      const ok = myA.find(a => a.correct);
       const instant = t.feedback !== 'reveal';
-      const maxA = +t.maxAttempts || 0;
-      const left = maxA ? Math.max(0, maxA - myA.length) : Infinity;
+      const maxA = t.style === 'choice' ? 1 : (+t.maxAttempts || 0);
       const up = isTimeUp();
-      let state = '';
-      if (instant && ok) state = `<div class="res ok">Riktig! +${ok.points} julekuler<small>${t.scoring === 'speed' ? `Dere var nr. ${ok.rank} med riktig svar.` : 'Godt jobbet!'}</small></div>`;
-      else if (!instant && myA.length) state = `<div class="res wait">Svaret er sendt: «${esc(myA[myA.length - 1].answer)}»<small>Fasiten kommer på skjermen.</small></div>`;
-      else if (instant && myA.length) state = `<div class="res no">«${esc(myA[myA.length - 1].answer)}» er ikke riktig.<small>${left === Infinity ? 'Prøv igjen!' : left > 0 ? `${left} forsøk igjen.` : 'Ingen flere forsøk.'}</small></div>`;
-      const canAnswer = !up && !(instant && ok) && left > 0 && !(!instant && myA.length && maxA === 1);
+      const parts = partsOf(q), many = multi(q);
+      let open = 0;
+      const rows = parts.map((pt, pi) => {
+        const myA = ansFor(k).filter(a => a.team_id === me.id && (a.part || 0) === pi);
+        const ok = myA.find(a => a.correct);
+        const left = maxA ? Math.max(0, maxA - myA.length) : Infinity;
+        const last = myA[myA.length - 1];
+        let state = '';
+        if (instant && ok) state = `<div class="res ok">Riktig! +${ok.points} julekuler<small>${t.scoring === 'speed' ? `Dere var nr. ${ok.rank} med riktig svar.` : 'Godt jobbet!'}</small></div>`;
+        else if (!instant && myA.length) state = `<div class="res wait">Svaret er sendt: «${esc(last.answer)}»<small>Fasiten kommer på skjermen.</small></div>`;
+        else if (instant && myA.length) state = `<div class="res no">«${esc(last.answer)}» er ikke riktig.<small>${left === Infinity ? 'Prøv igjen!' : left > 0 ? `${left} forsøk igjen.` : 'Ingen flere forsøk.'}</small></div>`;
+        const can = !up && !(instant && ok) && left > 0 && !(!instant && myA.length && maxA === 1);
+        if (can) open++;
+        const input = can && t.style !== 'choice' ? `<input id="ans-${esc(k)}-${pi}" data-part="${pi}" maxlength="200" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="${many ? esc(pt.label || 'Svar ' + (pi + 1)) : 'Skriv svaret her'}">` : '';
+        return {state, input, can, label: pt.label || ('Svar ' + (pi + 1))};
+      });
+      let form = '';
+      if (t.style === 'choice') {
+        form = rows[0].can ? `<div class="opts">${(q.options || []).map((o, i) => `<button data-act="choose" data-v="${esc(o)}" ${S.pending ? 'disabled' : ''}><b>${'ABCDEFGH'[i] || i + 1}</b><span>${esc(o)}</span></button>`).join('')}</div>` : '';
+      } else if (open) {
+        form = `<form class="ansform" data-form="answer">${rows.map(r => r.input ? (many ? `<div class="part"><label>${esc(r.label)}</label>${r.input}</div>` : r.input) : '').join('')}<button class="btn big" type="submit" ${S.pending ? 'disabled' : ''}>Send svar</button></form>`;
+      }
+      const states = rows.map(r => r.state ? (many ? `<div class="part"><label>${esc(r.label)}</label>${r.state}</div>` : r.state) : '').join('');
+      const allOk = instant && rows.every(r => r.state.includes('res ok'));
       body = `<div class="pcard"><div class="prow"><b>${esc(t.title)} · ${g.q_index + 1} av ${t.questions.length}</b>${timerHTML(true)}</div>
         <div class="q">${promptHTML(t, q, true)}</div>
-        ${state}
-        ${canAnswer ? `<form class="ansform" data-form="answer"><input id="ans-${esc(k)}" maxlength="200" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="Skriv svaret her" required><button class="btn big" type="submit" ${S.pending ? 'disabled' : ''}>Send svar</button></form>` : ''}
-        ${up && !(instant && ok) ? '<div class="res wait">Tiden er ute!</div>' : ''}</div>`;
+        ${states}${form}
+        ${up && !allOk ? '<div class="res wait">Tiden er ute!</div>' : ''}</div>`;
       break;
     }
     case 'reveal': {
       if (!t || !q) break;
-      const ok = ansFor(curKey()).find(a => a.team_id === me.id && a.correct);
+      const pts = teamQPoints(curKey(), me.id), anyOk = ansFor(curKey()).some(a => a.team_id === me.id && a.correct);
       body = `<div class="pcard"><p class="muted" style="font-weight:800">${esc(t.title)} · ${g.q_index + 1} av ${t.questions.length}</p><p>Riktig svar:</p><p class="fasitp">${esc(fasitOf(q)) || '–'}</p>
-        ${ok ? `<div class="res ok">Dere fikk +${ok.points} julekuler!</div>` : '<div class="res no">Ingen julekuler denne gangen.</div>'}</div>`;
+        ${anyOk ? `<div class="res ok">Dere fikk +${pts} julekuler!</div>` : '<div class="res no">Ingen julekuler denne gangen.</div>'}</div>`;
       break;
     }
     case 'final':
@@ -720,9 +775,10 @@ function viewAdmin() {
     const k = curKey(), answers = ansFor(k);
     const answeredIds = new Set(answers.map(a => a.team_id));
     const missing = named().filter(tm => !answeredIds.has(tm.id));
-    live = `<section class="card"><h2>Svar på spørsmål ${g.q_index + 1} <small>Godkjente svar: ${esc((q.accept || []).join(', ') || 'ingen lagt inn')}</small></h2>
+    const many = multi(q), pts = partsOf(q);
+    live = `<section class="card"><h2>Svar på spørsmål ${g.q_index + 1} <small>Godkjente svar: ${esc(pts.map(pt => (many ? (pt.label || '') + ': ' : '') + ((pt.accept || []).join(', ') || 'ingen lagt inn')).join(' · '))}</small></h2>
       ${answers.length ? `<table><thead><tr><th>Lag</th><th>Svar</th><th>Status</th><th>Poeng</th><th></th></tr></thead><tbody>
-      ${answers.map(a => `<tr><td>${esc(teamById(a.team_id)?.name || '?')}</td><td class="ans">${esc(a.answer)}</td>
+      ${answers.map(a => `<tr><td>${esc(teamById(a.team_id)?.name || '?')}</td><td class="ans">${many ? `<small class="muted">${esc((pts[a.part || 0] || {}).label || 'Svar ' + ((a.part || 0) + 1))}:</small> ` : ''}${esc(a.answer)}</td>
         <td>${a.correct ? `<span class="tag ok">Riktig${a.rank ? ' #' + a.rank : ''}</span>` : '<span class="tag no">Feil</span>'}</td>
         <td><input class="pts" id="ap-${a.id}" type="number" value="${a.points}" data-ans-pts="${a.id}" aria-label="Poeng"></td>
         <td><button class="btn ${a.correct ? 'soft' : 'gold'} sm" data-act="ans-toggle" data-id="${a.id}">${a.correct ? 'Underkjenn' : 'Godkjenn'}</button></td></tr>`).join('')}
@@ -736,8 +792,9 @@ function viewAdmin() {
       ${(tk.questions || []).map((qq, j) => {
         const k = qkeyOf(i, j), n = ansFor(k).length, okN = ansFor(k).filter(a => a.correct).length;
         const isCur = i === g.task_index && j === g.q_index && ['question', 'reveal'].includes(g.phase);
-        const label = tk.style === 'image' ? (safeUrl(qq.image) ? 'Bilde' : '') : (qq.text || '');
-        const warn = (tk.style === 'image' && !safeUrl(qq.image)) ? 'Mangler bilde' : !(qq.accept || []).length ? 'Mangler fasit' : (tk.style === 'image' && qq.mx == null) ? 'Masken er ikke plassert' : '';
+        const isImg = tk.style === 'image' || tk.style === 'photo';
+        const label = isImg ? (qq.text || (safeUrl(qq.image) ? 'Bilde' : '')) : (qq.text || '');
+        const warn = (isImg && !safeUrl(qq.image)) ? 'Mangler bilde' : !hasFasit(qq) ? 'Mangler fasit' : (tk.style === 'choice' && !(qq.options || []).includes((qq.accept || [])[0])) ? 'Riktig svar er ikke blant alternativene' : (tk.style === 'image' && qq.mx == null) ? 'Masken er ikke plassert' : '';
         return `<div class="qrow${isCur ? ' cur' : ''}"><span class="muted">${j + 1}</span><div class="qt">${esc(label)} <small>→ ${esc(fasitOf(qq) || '?')}</small>${warn ? ` <span class="warn">${warn}</span>` : ''}${n ? ` <span class="done">${okN}/${n} riktig</span>` : ''}</div>
           <button class="btn ${isCur ? 'soft' : ''} sm" data-act="start" data-i="${i}" data-j="${j}">${n ? 'Kjør igjen' : 'Start'}</button></div>`;
       }).join('')}</div>`).join('')}
@@ -814,9 +871,17 @@ function editorHTML() {
               <div class="row"><span class="file btn soft sm">${q.image ? 'Bytt bilde' : 'Last opp bilde'}<input type="file" accept="image/*" data-img="${i}:${j}" aria-label="Last opp bilde"></span>
               ${q.image ? `<button class="btn soft sm" data-act="ed-pick" data-i="${i}" data-j="${j}">Plasser masken</button><button class="btn soft sm" data-act="ed-img-del" data-i="${i}" data-j="${j}">Fjern bilde</button>` : ''}</div></div>
             <label class="f" style="grid-column:1/-1">Tekst under bildet (valgfritt)<input data-k="tasks.${i}.questions.${j}.text" value="${esc(q.text)}"></label>`
+          : t.style === 'photo' ? `<div style="grid-column:1/-1;display:grid;gap:10px">${safeUrl(q.image) ? nisseHTML(q, ' e', 'none', '') : '<span class="warn">Ingen bilde ennå</span>'}
+              <div class="row"><span class="file btn soft sm">${q.image ? 'Bytt bilde' : 'Last opp bilde'}<input type="file" accept="image/*" data-img="${i}:${j}" aria-label="Last opp bilde"></span>${q.image ? `<button class="btn soft sm" data-act="ed-img-del" data-i="${i}" data-j="${j}">Fjern bilde</button>` : ''}</div></div>
+            <label class="f" style="grid-column:1/-1">Spørsmål under bildet<input data-k="tasks.${i}.questions.${j}.text" value="${esc(q.text)}"></label>`
+          : t.style === 'choice' ? `<label class="f" style="grid-column:1/-1">Spørsmål<input data-k="tasks.${i}.questions.${j}.text" value="${esc(q.text)}" placeholder="Hvilken sang er det?"></label>
+            <label class="f" style="grid-column:1/-1">Alternativer (ett per linje)<textarea data-k="tasks.${i}.questions.${j}.options" data-t="lines" rows="4">${esc((q.options || []).join('\n'))}</textarea></label>`
           : `<label class="f" style="grid-column:1/-1">${t.style === 'emoji' ? 'Ikoner' : t.style === 'letters' ? 'Bokstaver som vises' : t.style === 'quote' ? 'Sitat' : 'Tekst'}<input data-k="tasks.${i}.questions.${j}.text" value="${esc(q.text)}"></label>`}
-          <label class="f" style="grid-column:span 2">Godkjente svar<input data-k="tasks.${i}.questions.${j}.accept" data-t="list" value="${esc((q.accept || []).join(', '))}" placeholder="${t.style === 'image' ? 'F.eks. Mormor, Bestemor, Kari' : ''}"></label>
+          ${Array.isArray(q.parts) && q.parts.length && t.style !== 'choice' ? `<div class="parted"><b>Delsvar (poeng for hvert riktige)</b>${q.parts.map((pt, pi) => `<div class="prow2"><label class="f">Hva spørres det om<input data-k="tasks.${i}.questions.${j}.parts.${pi}.label" value="${esc(pt.label || '')}" placeholder="F.eks. Hvem i familien?"></label><label class="f">Godkjente svar<input data-k="tasks.${i}.questions.${j}.parts.${pi}.accept" data-t="list" value="${esc((pt.accept || []).join(', '))}"></label><button class="btn soft sm" data-act="ed-part-del" data-i="${i}" data-j="${j}" data-pi="${pi}">Fjern</button></div>`).join('')}
+              <div><button class="btn soft sm" data-act="ed-part-add" data-i="${i}" data-j="${j}">Legg til delsvar</button></div></div>`
+          : `<label class="f" style="grid-column:span 2">${t.style === 'choice' ? 'Riktig svar (skriv det nøyaktig som alternativet)' : 'Godkjente svar'}<input data-k="tasks.${i}.questions.${j}.accept" data-t="list" value="${esc((q.accept || []).join(', '))}" placeholder="${t.style === 'image' ? 'F.eks. Mormor, Bestemor, Kari' : ''}"></label>`}
           <label class="f">Fasit som vises (valgfritt)<input data-k="tasks.${i}.questions.${j}.reveal" value="${esc(q.reveal || '')}"></label>
+          ${t.style !== 'choice' && !(Array.isArray(q.parts) && q.parts.length) ? `<div style="grid-column:1/-1"><button class="btn soft sm" data-act="ed-part-add" data-i="${i}" data-j="${j}">Del opp i flere svar</button></div>` : ''}
         </div></div>`).join('')}
       <div><button class="btn soft sm" data-act="ed-addq" data-i="${i}">Legg til spørsmål</button></div></div>`).join('')}
     <div class="row"><button class="btn" data-act="ed-addtask">Legg til oppgave</button></div>
@@ -834,6 +899,7 @@ function convert(el) {
   if (t === 'num') return Math.max(0, parseInt(el.value, 10) || 0);
   if (t === 'nums') return el.value.split(/[,;\s]+/).map(x => parseInt(x, 10)).filter(x => !isNaN(x));
   if (t === 'float') return parseFloat(el.value) || 1;
+  if (t === 'lines') return el.value.split('\n').map(x => x.trim()).filter(Boolean);
   if (t === 'list') return el.value.split(',').map(x => x.trim()).filter(Boolean);
   return el.value;
 }
@@ -864,9 +930,10 @@ MODAL.addEventListener('change', async e => {
     toast('Laster opp bildet …');
     try {
       const up = await uploadImage(el.files[0]), q = EDIT.tasks[i].questions[j];
-      const preset = !q.image && q.mx != null;
+      const masked = EDIT.tasks[i].style === 'image', preset = !masked || (!q.image && q.mx != null);
       q.image = up.url; q.ar = up.ar;
-      if (preset) { toast('Bildet er lastet opp. Masken var plassert på forhånd. Sjekk at den sitter, og lagre.'); }
+      if (!masked) { toast('Bildet er lastet opp. Husk å lagre.'); }
+      else if (preset) { toast('Bildet er lastet opp. Masken var plassert på forhånd. Sjekk at den sitter, og lagre.'); }
       else { for (const k of ['mx', 'my', 'md', 'ma']) delete q[k]; PICK = {key: i + ':' + j, first: null}; toast('Bildet er lastet opp. Klikk på øynene for å plassere masken.'); }
       renderEditor();
     }
@@ -894,6 +961,12 @@ async function act(name, d, el) {
     /* spiller */
     case 'pick': lsSet(TEAM_KEY, d.id); render(); break;
     case 'leave': lsSet(TEAM_KEY, null); render(); break;
+    case 'choose':
+      if (S.pending) break;
+      S.pending = true; render();
+      try { await sendAnswer(d.v, 0); } catch (err) { console.error(err); toast('Fikk ikke kontakt. Prøv igjen.'); }
+      finally { S.pending = false; await load(); }
+      break;
     /* admin */
     case 'copy-link':
       try { await navigator.clipboard.writeText(PLAYER_URL); toast('Spillerlenken er kopiert'); } catch { toast(PLAYER_URL); }
@@ -919,7 +992,7 @@ async function act(name, d, el) {
       if (a.correct) await run(sb.from('gs_answers').update({correct: false, rank: null, points: 0}).eq('id', a.id));
       else {
         const t = tasks()[+a.qkey.match(/^t(\d+)/)[1]];
-        const rank = ansFor(a.qkey).filter(x => x.correct).length + 1;
+        const rank = ansFor(a.qkey).filter(x => x.correct && (x.part || 0) === (a.part || 0)).length + 1;
         const sp = (t && t.speedPoints && t.speedPoints.length) ? t.speedPoints : [1];
         const pts = t && t.scoring === 'speed' ? (sp[rank - 1] ?? sp[sp.length - 1]) : (t ? +t.points || 0 : 1);
         await run(sb.from('gs_answers').update({correct: true, rank, points: pts}).eq('id', a.id));
@@ -959,7 +1032,7 @@ async function act(name, d, el) {
     case 'edit-open': EDIT = JSON.parse(JSON.stringify(S.game.content && S.game.content.tasks ? S.game.content : DEFAULT_CONTENT)); renderEditor(); break;
     case 'edit-cancel': EDIT = null; PICK = null; renderEditor(); break;
     case 'edit-save': {
-      EDIT.tasks.forEach(t => { (t.questions || []).forEach(q => { q.accept = (q.accept || []).filter(Boolean); }); if (!t.speedPoints || !t.speedPoints.length) t.speedPoints = [5, 4, 3, 2, 1]; });
+      EDIT.tasks.forEach(t => { (t.questions || []).forEach(q => { q.accept = (q.accept || []).filter(Boolean); if (Array.isArray(q.parts)) q.parts.forEach(pt => { pt.accept = (pt.accept || []).filter(Boolean); }); }); if (!t.speedPoints || !t.speedPoints.length) t.speedPoints = [5, 4, 3, 2, 1]; });
       if (await setGame({content: EDIT})) { EDIT = null; PICK = null; renderEditor(); toast('Oppgavene er lagret'); }
       break;
     }
@@ -970,6 +1043,17 @@ async function act(name, d, el) {
     case 'ed-scramble': { const q = EDIT.tasks[+d.i].questions[+d.j]; const w = (q.accept || [])[0]; if (!w) { toast('Skriv inn et godkjent svar først'); break; } q.text = scramble(w); if (!q.reveal) q.reveal = w.toUpperCase(); renderEditor(); break; }
     case 'ed-img-del': EDIT.tasks[+d.i].questions[+d.j].image = ''; renderEditor(); break;
     case 'ed-pick': PICK = {key: d.i + ':' + d.j, first: null}; renderEditor(); break;
+    case 'ed-part-add': {
+      const q = EDIT.tasks[+d.i].questions[+d.j];
+      if (!Array.isArray(q.parts) || !q.parts.length) q.parts = [{label: '', accept: q.accept || []}];
+      q.parts.push({label: '', accept: []}); q.accept = []; renderEditor(); break;
+    }
+    case 'ed-part-del': {
+      const q = EDIT.tasks[+d.i].questions[+d.j];
+      q.parts.splice(+d.pi, 1);
+      if (q.parts.length <= 1) { q.accept = (q.parts[0] && q.parts[0].accept) || []; delete q.parts; }
+      renderEditor(); break;
+    }
   }
 }
 document.addEventListener('click', async e => {
@@ -1003,10 +1087,31 @@ document.addEventListener('change', async e => {
     await run(sb.from('gs_answers').update({points: v}).eq('id', +el.dataset.ansPts));
   }
 });
+async function sendAnswer(val, part) {
+  const me = myTeam(); if (!me) return;
+  const {data, error} = await sb.rpc('gs_submit', {p_game: GAME, p_team: me.id, p_answer: val, p_part: part || 0});
+  if (error) throw error;
+  const msg = {timeout: 'Tiden er ute!', closed: 'Spørsmålet er lukket.', already: 'Dere har allerede svart riktig.', noattempts: 'Dere har brukt opp forsøkene.', noteam: 'Fant ikke laget ditt. Meld dere på igjen.'}[data.status];
+  if (msg) toast(msg);
+}
 document.addEventListener('submit', async e => {
   const f = e.target.closest('[data-form]'); if (!f) return;
   e.preventDefault();
   if (S.pending) return;
+  if (f.dataset.form === 'answer') {
+    const ids = [...f.querySelectorAll('input[data-part]')].filter(i => i.value.trim()).map(i => i.id);
+    if (!ids.length) return;
+    S.pending = true; render();
+    try {
+      for (const id of ids) {
+        const el = document.getElementById(id); if (!el) continue;
+        await sendAnswer(el.value.trim(), +el.dataset.part);
+        const el2 = document.getElementById(id); if (el2) { el2.value = ''; delete el2.dataset.dirty; }
+      }
+    } catch (err) { console.error(err); toast('Fikk ikke kontakt. Prøv igjen.'); }
+    finally { S.pending = false; await load(); }
+    return;
+  }
   const inputId = f.querySelector('input').id;
   const field = () => document.getElementById(inputId) || {dataset: {}};
   const val = field().value.trim(); if (!val) return;
@@ -1018,13 +1123,6 @@ document.addEventListener('submit', async e => {
       if (data.status === 'joined') { lsSet(TEAM_KEY, data.team_id); field().value = ''; delete field().dataset.dirty; if (data.existing) toast('Du er med på laget ' + data.name); }
       else if (data.status === 'full') toast('Alle lagplassene er tatt. Velg laget ditt i listen.');
       else toast('Skriv inn et lagnavn');
-    } else if (f.dataset.form === 'answer') {
-      const me = myTeam(); if (!me) return;
-      const {data, error} = await sb.rpc('gs_submit', {p_game: GAME, p_team: me.id, p_answer: val});
-      if (error) throw error;
-      const msg = {timeout: 'Tiden er ute!', closed: 'Spørsmålet er lukket.', already: 'Dere har allerede svart riktig.', noattempts: 'Dere har brukt opp forsøkene.', noteam: 'Fant ikke laget ditt. Meld dere på igjen.'}[data.status];
-      if (msg) toast(msg);
-      field().value = ''; delete field().dataset.dirty;
     }
   } catch (err) { console.error(err); toast('Fikk ikke kontakt. Prøv igjen.'); }
   finally { S.pending = false; await load(); }
